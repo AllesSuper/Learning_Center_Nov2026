@@ -1,5 +1,15 @@
 # Learning Center – November 2026
 
+## Aktueller Stand – Version 14 (29.12.2026)
+
+**[Aktuelles Lernportal öffnen](https://allessuper.github.io/Learning_Center_Nov2026/Mathe-November_nur-Webseite/?v=20261229-v14-adaptives-lernabenteuer)**
+
+Das aktualisierte Portal befindet sich im Unterordner `Mathe-November_nur-Webseite/`. Der ältere Root-Lerncenter-Stand bleibt unverändert. Lernmix: 30 unterschiedliche Aufgaben, je fünf aus Mathe, Deutsch, Englisch, Geografie, Geometrie und Allgemeinwissen. Einzelne Lernwelten bieten ebenfalls 30 Fragen. Der Raketentest bleibt separat bei 20 richtigen Mal-/Geteilt-Aufgaben (80/20) ohne Timer; das Flaggen-Memory bleibt bestehen.
+
+Lernscore (0–100): 80 % Trefferquote + 20 % zeitbezogener Bonus für selbstständig richtige Antworten. Richtzeit je Fach/Aufgabentyp, kein Zeitlimit, Fehlerfeedback und Hintergrundzeit zählen nicht zur Bearbeitungsdauer. Pro Fach werden die letzten zehn Antworten derselben Stufe bewertet. Ab neun selbstständig richtigen Antworten und Score ≥ 85 steigt die Stufe am Rundenende um eins; bei höchstens fünf richtigen Antworten wird eine Stufe zurückgestuft. Stufen und Fehlerthemen bleiben lokal gespeichert. Das ist eine eigene Lernspiel-Heuristik, keine schulische Benotung.
+
+Fachliche Orientierung: [Mathematik](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/mathematik), [Deutsch](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/deutsch), [Englisch](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/englisch/zweistuendig), [Heimat- und Sachunterricht](https://www.lehrplanplus.bayern.de/fachlehrplan/grundschule/3/hsu) (LehrplanPLUS Bayern, Jahrgangsstufen 3/4). Die Hauptstadtfragen erweitern das schulische Grundwissen; eigene Beispiele statt kopierter Buchseiten.
+
 Lernabenteuer für die 3. Klasse: Mathematik, Deutsch, einfaches Englisch und Länderflaggen. Das Spiel bietet einen adaptiven Lernmix mit 20 Aufgaben, gezielte Fehlerwiederholungen, Sterne und Memory.
 
 ## Auf dem iPad starten

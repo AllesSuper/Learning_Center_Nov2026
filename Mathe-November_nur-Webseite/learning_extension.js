@@ -1,7 +1,7 @@
 'use strict';
 // Additive Lernwelten für Klasse 3 – benutzt die bisherigen Missions- und Fortschrittsfunktionen.
-const SUBJECT_NAMES = {math:'Mathe',german:'Deutsch',english:'Englisch',flags:'Flaggen'};
-const SUBJECT_ICONS = {math:'🔢',german:'📚',english:'🐯',flags:'🌍'};
+const SUBJECT_NAMES = {math:'Mathe',german:'Deutsch',english:'Englisch',flags:'Länder & Hauptstädte',geometry:'Geometrie',knowledge:'Allgemeinwissen'};
+const SUBJECT_ICONS = {math:'🔢',german:'📚',english:'🐯',flags:'🌍',geometry:'📐',knowledge:'💡'};
 
 function newSkill() {
   return {level:1,streak:0,atLevel:0,attempts:0,hints:0,misses:0,mastered:0,recent:[]};
@@ -15,6 +15,7 @@ function safeSkill(raw,subject) {
   }
   if(Number.isSafeInteger(raw.level)) result.level=Math.max(1,Math.min(max,raw.level));
   if(Array.isArray(raw.recent)) result.recent=raw.recent.slice(-8).filter(x=>x===0||x===1);
+  result.adaptiveRecent=adaptiveSafeEvidence(raw.adaptiveRecent,result.level);
   return result;
 }
 function flagAsset(country) { return `./flags/${country.id}.svg`; }

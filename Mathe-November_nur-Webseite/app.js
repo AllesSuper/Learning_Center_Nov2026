@@ -3,11 +3,11 @@
 // Lernabenteuer v1 – bewusst ohne externe Bibliotheken oder API-Aufrufe.
 // Kinderbezogene Daten bleiben ausschließlich im lokalen Browser.
 const STORAGE_KEY = 'lernabenteuer-progress-v1';
-const DAILY_TARGET = 20;
+const DAILY_TARGET = 30;
 const TASKS_PER_MISSION = 5;
 const MATH_MISSION_TARGET = 20; // Mathematik ohne Zeitdruck, andere Fächer bleiben bei fünf Aufgaben.
-const SUBJECTS = ['math','german','english','flags'];
-const MAX_LEVEL = {math:7,german:5,english:4,flags:4};
+const SUBJECTS = ['math','german','english','flags','geometry','knowledge'];
+const MAX_LEVEL = {math:7,german:5,english:4,flags:4,geometry:4,knowledge:4};
 
 function todayLocal() {
   const now = new Date();
@@ -30,6 +30,8 @@ function loadProgress() {
     if (SUBJECTS.includes(p.lastSubject)) safe.lastSubject = p.lastSubject;
     if(Number.isSafeInteger(p.memoryWins) && p.memoryWins >= 0) safe.memoryWins = p.memoryWins;
     safe.reviewBank=safeReviewBank(p.reviewBank);
+    const last=p.adaptiveLast;
+    if(last && Number.isInteger(last.score)&&last.score>=0&&last.score<=100&&last.total===30&&Number.isInteger(last.correct)&&last.correct>=0&&last.correct<=30&&Number.isFinite(last.seconds)&&last.seconds>=0) safe.adaptiveLast={score:last.score,correct:last.correct,total:last.total,seconds:last.seconds};
     for(const subject of SUBJECTS) safe.skills[subject]=safeSkill(p.skills?.[subject],subject);
     return safe;
   } catch (_) { return defaults; }
@@ -114,8 +116,10 @@ function renderProgress() {
   if(reviewStat) reviewStat.textContent=progress.reviewBank.length;
   renderSkillProgress();
   renderReviewList();
+  adaptiveRenderProgress();
 }
 function showView(name) {
+  if(name!=='play') adaptivePause();
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
   if(name!=='times' && typeof timesAbandon==='function') timesAbandon();
   ['home','play','end','progress','memory','times'].forEach(view=>element(`view-${view}`).classList.toggle('hidden',view!==name));
@@ -126,7 +130,7 @@ function showView(name) {
   });
   window.scrollTo({top:0,behavior:'instant'});
 }
-function startSession(subject) {
+function startSessionLegacy(subject) {
   const level=progress.skills[subject].level;
   const tasks=subject==='math'
     ? Array.from({length:Math.ceil(MATH_MISSION_TARGET/TASKS_PER_MISSION)},()=>makeSubjectTasks(subject,level)).flat().slice(0,MATH_MISSION_TARGET)
@@ -136,10 +140,12 @@ function startSession(subject) {
   progress.lastSubject=subject;saveProgress();
   showView('play');renderTask();
 }
+function startSession(subject) {beginAdaptiveSession(subject);}
 function renderTask() {
   const task=session.tasks[session.index];
   const realSubject=task.subject || session.subject;
   const isMixed=session.mode==='mixed';
+  const isAdaptive=session.mode==='adaptive';
   session.misses=0;session.answeredThisTask=false;session.hintUsed=false;
   element('mission-count').textContent=isMixed
     ? `Aufgabe ${session.index+1} von ${MIXED_LENGTH} · ${mixedSolvedCount(session)} geschafft`
@@ -147,7 +153,7 @@ function renderTask() {
   element('mission-fill').style.width=isMixed
     ? `${mixedSolvedCount(session)/MIXED_LENGTH*100}%`
     : `${session.correctSolved/session.targetCorrect*100}%`;
-  element('mission-kind').textContent=isMixed
+  element('mission-kind').textContent=isMixed||isAdaptive
     ? `🎲 LERNMIX · ${SUBJECT_ICONS[realSubject]} ${SUBJECT_NAMES[realSubject].toUpperCase()}`
     : `${SUBJECT_ICONS[session.subject]} ${SUBJECT_NAMES[session.subject].toUpperCase()}-MISSION`;
   element('mission-title').textContent=task.label;
@@ -191,6 +197,7 @@ function renderTask() {
     btn.addEventListener('click',()=>selectAnswer(btn,choice));
     optionContainer.appendChild(btn);
   }
+  if(isAdaptive) adaptiveRenderStatus();
 }
 // Falsch beantwortete Fragen werden nach exakt zwei Sekunden automatisch verlassen.
 // Den laufenden Lernmodus und die Frage vor dem Sprung erneut kontrollieren.
@@ -209,6 +216,7 @@ function showCorrectOption(task) {
 }
 function advancePlaySession() {
   if(!session || !session.answeredThisTask)return;
+  if(session.mode==='adaptive') {adaptiveAdvance();return;}
   if(session.mode==='mixed') {advanceMixedSession();return;}
   if(session.correctSolved>=session.targetCorrect) {completeSession();return;}
   session.index++;
@@ -220,6 +228,7 @@ function advancePlaySession() {
 }
 function selectAnswer(button,choice) {
   if(!session || session.answeredThisTask) return;
+  if(session.mode==='adaptive'){adaptiveAnswer(button,choice);return;}
   const task=session.tasks[session.index];
   const feedback=element('answer-feedback');
   feedback.classList.remove('hidden','good','try');
@@ -276,6 +285,7 @@ function selectAnswer(button,choice) {
   }
 }
 function completeSession() {
+  element('adaptive-result').classList.add('hidden');
   if(session?.mode==='mixed') {
     progress.sessions++;saveProgress();
     element('end-copy').textContent=`🎲 Du hast alle 20 Aufgaben aus Mathe, Deutsch, Englisch und Flaggen geschafft! ${session.rewinds} Rücksprünge haben dir beim Üben geholfen. ${progress.reviewBank.length} Themen sind noch für spätere Wiederholungen vorgemerkt.`;
@@ -308,11 +318,11 @@ function resetProgress() {
 document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
   if(SUBJECTS.includes(btn.dataset.view)) startSession(btn.dataset.view);
   else if(btn.dataset.view==='memory') startMemoryGame();
-  else if(btn.dataset.view==='mixed') beginMixedSession();
+  else if(btn.dataset.view==='mixed') beginAdaptiveSession('mixed');
   else showView(btn.dataset.view);
 }));
 element('quick-start').addEventListener('click',()=>startSession(SUBJECTS[(SUBJECTS.indexOf(progress.lastSubject)+1)%SUBJECTS.length]));
-element('mixed-start').addEventListener('click',beginMixedSession);
+element('mixed-start').addEventListener('click',()=>beginAdaptiveSession('mixed'));
 element('back-button').addEventListener('click',()=>showView('home'));
 element('hint-button').addEventListener('click',()=>{
   if(session && !session.answeredThisTask) {
@@ -324,7 +334,7 @@ element('hint-button').addEventListener('click',()=>{
 element('read-button').addEventListener('click',speakQuestion);
 // Nur technische Rueckfall-Option: im normalen Lernfluss wird automatisch weitergeschaltet.
 element('next-button').addEventListener('click',advancePlaySession);
-element('repeat-button').addEventListener('click',()=>session?.mode==='mixed'?beginMixedSession():startSession(session.subject));
+element('repeat-button').addEventListener('click',()=>session?.mode==='adaptive'?beginAdaptiveSession(session.subject):session?.mode==='mixed'?beginMixedSession():startSession(session.subject));
 element('home-button').addEventListener('click',()=>showView('home'));
 element('reset-progress').addEventListener('click',resetProgress);
 element('memory-back').addEventListener('click',()=>showView('home'));

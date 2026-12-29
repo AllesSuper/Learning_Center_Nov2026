@@ -102,3 +102,19 @@
 .times-focus-progress{margin:4px 0;padding:6px 10px;font-size:12px}
 .times-focus-progress.hidden{display:none}
 @media(max-width:600px){.times-focus-note{font-size:12px;padding:8px 11px}}
+
+/* v14 – Geometrie, Weltwissen und Lernscore. Vorhandene Styles bleiben erhalten. */
+.geometry-card {background:linear-gradient(145deg,#e1f4ff,#f1f8ff);color:#20557a}
+.knowledge-card {background:linear-gradient(145deg,#fff1ce,#fff9e9);color:#79511a}
+.adaptive-diagram {display:block;width:min(100%,400px);height:auto;margin:0 auto;border-radius:12px;border:1px solid #d5dfeb}
+.adaptive-result {margin:1rem 0;text-align:left}
+.adaptive-result-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.adaptive-result-grid>div {padding:.8rem .35rem;border-radius:12px;background:#f0efff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.3rem}
+.adaptive-result-grid strong {font-size:clamp(1rem,3vw,1.5rem);color:#4539a5}
+.adaptive-result-grid span {font-size:.85rem}
+.adaptive-details {display:grid;gap:.2rem;margin:.9rem 0}
+.adaptive-details p {margin:0;padding:.45rem .6rem;border-bottom:1px solid #e8e4f6}
+.adaptive-result>p {font-size:.9rem;color:#615b77}
+@media (max-width:380px){.adaptive-result-grid{grid-template-columns:1fr}}
+.main-nav{flex-wrap:wrap}
+@media(max-width:800px){.main-nav{flex-wrap:nowrap}}

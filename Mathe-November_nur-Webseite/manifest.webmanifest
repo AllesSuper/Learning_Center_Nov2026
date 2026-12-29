@@ -1,7 +1,7 @@
 {
   "name": "Mathe November – Lernabenteuer, Klasse 3",
   "short_name": "Mathe November",
-  "description": "Mathe, Deutsch, Englisch und Flaggen entdecken, ohne Werbung.",
+  "description": "Mathe, Geometrie, Deutsch, Englisch, Länder und Allgemeinwissen entdecken – 30 adaptive Aufgaben ohne Werbung.",
   "lang": "de-DE",
   "start_url": "./index.html",
   "scope": "./",
