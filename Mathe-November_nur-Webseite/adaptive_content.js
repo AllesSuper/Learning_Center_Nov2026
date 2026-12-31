@@ -33,7 +33,12 @@ function mathAdaptivePool() {
     q.push(adaptiveN('Zahlenmuster',`${n}, ${n+step}, ${n+2*step}, ${n+3*step}, ?`,n+4*step,`Die Zahlen steigen immer um ${step}.`,tier,'Muster'));
     const cents=20+5*i;
     q.push(adaptiveN('Geld und Größen',`Du bezahlst ${cents} Cent mit 2 €. Wie viele Cent bekommst du zurück?`,200-cents,`200 − ${cents} = ${200-cents} Cent.`,tier,'Größen','','2 € sind 200 Cent.'));
-    q.push(adaptiveN('Zeit',`${n} Minuten und 30 Sekunden sind wie viele Sekunden?`,n*60+30,`${n} × 60 + 30 = ${n*60+30} Sekunden.`,Math.max(2,tier),'Größen'));
+
+  }
+  // Nur ganze Minuten bis einschließlich fünf; keine zusätzlichen Sekunden.
+  for(let minutes=1;minutes<=5;minutes++) {
+    const seconds=minutes*60;
+    q.push(adaptiveQ('Zeit',`Wie viele Sekunden ${minutes===1?'hat 1 Minute':`haben ${minutes} Minuten`}?`,seconds,[60,120,180,240,300].filter(x=>x!==seconds),`${minutes} × 60 = ${seconds} Sekunden.`,minutes<=3?1:2,'Größen','','Eine Minute hat 60 Sekunden.'));
   }
   return q;
 }

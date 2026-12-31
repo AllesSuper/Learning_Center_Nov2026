@@ -1,10 +1,12 @@
 # Learning Center – November 2026
 
-## Aktueller Stand – Version 15 (30.12.2026)
+## Aktueller Stand – Version 16 (31.12.2026)
 
-**[Aktuelles Lernportal öffnen](https://allessuper.github.io/Learning_Center_Nov2026/Mathe-November_nur-Webseite/?v=20261230-v15-fehlertraining)**
+**[Aktuelles Lernportal öffnen](https://allessuper.github.io/Learning_Center_Nov2026/Mathe-November_nur-Webseite/?v=20261231-v16-zeitaufgaben)**
 
 Das aktualisierte Portal befindet sich im Unterordner `Mathe-November_nur-Webseite/`. Der ältere Root-Lerncenter-Stand bleibt unverändert. Lernmix: 30 unterschiedliche Aufgaben, je fünf aus Mathe, Deutsch, Englisch, Geografie, Geometrie und Allgemeinwissen. Einzelne Lernwelten bieten ebenfalls 30 Fragen. Der Raketentest bleibt separat bei 20 richtigen Mal-/Geteilt-Aufgaben (80/20) ohne Timer; das Flaggen-Memory bleibt bestehen.
+
+Zeitumrechnung Mathe: Nur ganze Minuten von 1 bis 5 (60 bis 300 Sekunden), auch auf höheren Stufen und im Lernmix.
 
 Fehlertraining Mathe: Die richtige Lösung mit einem kurzen Rechenweg bleibt zwei Sekunden sichtbar. Danach werden bis zu zwei vorherige Aufgaben erneut geübt; dieselbe falsche Rechnung erscheint am Rundenende noch einmal. Übungsantworten zählen nicht doppelt für Sterne, 30 Erstversuche oder 20 Raketentest-Richtige. Fehler in der Wiederholung führen nicht zu endlosen Rücksprungschleifen.
 
