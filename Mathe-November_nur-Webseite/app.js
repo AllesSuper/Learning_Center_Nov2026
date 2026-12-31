@@ -208,6 +208,19 @@ function advanceAfterWrong(activeSession,questionIndex) {
     advancePlaySession();
   },2000);
 }
+// Korrekte Antwort bleibt sichtbar; kurze Rechenwege ohne neue Aufgabenbewertung.
+function mathCorrectionText(task) {
+  const q=String(task.question||''), match=q.match(/(\d+)\s*([+−\-×÷:])\s*(\d+)/);
+  let steps=String(task.explanation||'');
+  if(match){
+    const x=Number(match[1]),op=match[2],y=Number(match[3]),z=Number(task.answer);
+    if(op==='+'&&x+y===z){const tens=Math.floor(y/10)*10;steps=tens&&y-tens?`${x} + ${tens} = ${x+tens}; dann + ${y-tens} = ${z}.`:`${x} + ${y} = ${z}.`;}
+    else if((op==='−'||op==='-')&&x-y===z){const tens=Math.floor(y/10)*10;steps=tens&&y-tens?`${x} − ${tens} = ${x-tens}; dann − ${y-tens} = ${z}.`:`${x} − ${y} = ${z}.`;}
+    else if(op==='×'&&x*y===z){steps=y<=10?`${y} · ${x} = ${z}. ${Array(y).fill(x).join(' + ')} = ${z}.`:`${x} × ${y} = ${z}.`;}
+    else if((op==='÷'||op===':')&&x/y===z){steps=`Probe: ${z} × ${y} = ${x}. Also ${x} : ${y} = ${z}.`;}
+  }
+  return `💡 Richtige Lösung: ${task.answer}. ${steps} · Weiter in 2 Sekunden.`;
+}
 function showCorrectOption(task) {
   [...element('answer-options').children].forEach((option,index)=>{
     option.disabled=true;

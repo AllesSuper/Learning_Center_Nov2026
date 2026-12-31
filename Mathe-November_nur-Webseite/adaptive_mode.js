@@ -112,7 +112,8 @@ window.addEventListener('pagehide',adaptivePause);
 function beginAdaptiveSession(subject) {
   if(subject!=='mixed'&&!SUBJECTS.includes(subject))return;
   session={mode:'adaptive',subject,tasks:buildAdaptiveTasks(subject),index:0,correctSolved:0,targetCorrect:ADAPTIVE_LENGTH,
-    earned:0,misses:0,answeredThisTask:false,hintUsed:false,rows:[],clockStart:null,questionMs:0,finished:false};
+    earned:0,misses:0,answeredThisTask:false,hintUsed:false,rows:[],clockStart:null,questionMs:0,finished:false,
+    practice:null,practiceQueue:[],reviewIndices:new Set(),reviewedIndices:new Set(),practiceAttempts:[]};
   if(subject!=='mixed')progress.lastSubject=subject;
   saveProgress();showView('play');renderTask();
 }
@@ -124,6 +125,17 @@ function adaptiveAnswer(button,choice) {
   const task=session.tasks[session.index], s=task.subject;
   adaptivePause();session.answeredThisTask=true;
   const correct=choice===task.answer,clean=correct&&!session.hintUsed;
+  if(session.practice){
+    // Übungsantworten sind getrennt von den 30 bewerteten Erstversuchen.
+    session.practiceAttempts.push({index:session.index,kind:session.practice,correct});
+    if(correct){button.classList.add('correct');if(session.practice==='review')recordLearningSuccess(task,s,clean);saveProgress();adaptiveAdvance();return;}
+    button.classList.add('incorrect');recordLearningMistake(task,s);
+    if(session.practice==='rewind'&&s==='math')session.reviewIndices.add(session.index);
+    saveProgress();
+    showCorrectOption(task);element('answer-feedback').className='feedback try';
+    element('answer-feedback').textContent=mathCorrectionText(task);
+    advanceAfterWrong(session,session.index);return;
+  }
   const seconds=session.questionMs/1000;
   const expected=ADAPTIVE_SECONDS[s]+(task.tier-1)*5+(task.context.length>100?10:0);
   const row={subject:s,level:task.studyLevel,correct:correct?1:0,clean:clean?1:0,speed:clean?Math.min(1,expected/Math.max(1,seconds)):0,seconds};
@@ -137,6 +149,7 @@ function adaptiveAnswer(button,choice) {
     if(task.previousReviewKey && task.previousReviewKey!==task.reviewKey)recordLearningSuccess({...task,reviewKey:task.previousReviewKey},s,clean);
   } else {
     button.classList.add('incorrect');session.misses++;recordLearningMistake(task.previousReviewKey?{...task,reviewKey:task.previousReviewKey}:task,s);
+    if(s==='math')session.reviewIndices.add(session.index);
   }
   // Die vorhandenen Fachstatistiken bleiben auch bei falschen Antworten vollständig.
   const skill=progress.skills[s];skill.attempts++;skill.atLevel++;
@@ -151,14 +164,40 @@ function adaptiveAnswer(button,choice) {
   showCorrectOption(task);
   const feedback=element('answer-feedback');
   feedback.className='feedback try';
-  feedback.textContent=`Richtige Lösung: ${task.answer}. ${task.explanation}`;
+  feedback.textContent=s==='math'?mathCorrectionText(task):`Richtige Lösung: ${task.answer}. ${task.explanation}`;
   element('next-button').classList.add('hidden');
   advanceAfterWrong(session,session.index);
 }
 function adaptiveAdvance(){
   if(!session?.answeredThisTask||session.finished)return;
-  if(session.index+1>=session.tasks.length){finishAdaptiveSession();return;}
-  session.index++;renderTask();
+  const g=session;
+  const showPractice=(kind,index)=>{g.practice=kind;g.index=index;renderTask();};
+  const nextBase=(index)=>{
+    g.practice=null;
+    if(index<g.tasks.length){g.index=index;renderTask();return;}
+    const review=[...g.reviewIndices].filter(i=>!g.reviewedIndices.has(i));
+    if(review.length){g.practiceQueue=review;nextPractice('review');return;}
+    finishAdaptiveSession();
+  };
+  const nextPractice=(kind)=>{
+    if(g.practiceQueue.length){
+      const index=g.practiceQueue.shift();
+      if(kind==='review')g.reviewedIndices.add(index);
+      showPractice(kind,index);return;
+    }
+    nextBase(kind==='rewind'?g.resumeIndex:g.tasks.length);
+  };
+  if(g.practice){nextPractice(g.practice);return;}
+  const index=g.index;
+  const last=g.rows[g.rows.length-1];
+  if(last&&!last.correct&&g.tasks[index].subject==='math'){
+    // Revisit two previous positions, bounded at 0; include failed task at the
+    // first position only, then resume the original round. No recursive rewind.
+    g.resumeIndex=index+1;
+    g.practiceQueue=Array.from({length:Math.min(2,index)||1},(_,i)=>Math.max(0,index-2)+i);
+    nextPractice('rewind');return;
+  }
+  nextBase(index+1);
 }
 function adaptiveLevelChange(skill,subject){
   const rows=adaptiveSafeEvidence(skill.adaptiveRecent,skill.level);
@@ -203,11 +242,11 @@ function finishAdaptiveSession(){
 }
 function adaptiveRenderStatus() {
   const task=session.tasks[session.index],s=task.subject;
-  element('mission-count').textContent=`Aufgabe ${session.index+1} von ${ADAPTIVE_LENGTH} · ${session.correctSolved} richtig`;
-  element('mission-fill').style.width=(session.index/ADAPTIVE_LENGTH*100)+'%';
+  element('mission-count').textContent=session.practice?`🔁 ${session.practice==='review'?'Fehler-Wiederholung am Ende':'Zwei Aufgaben zurück'} · ${session.correctSolved} richtig`:`Aufgabe ${session.index+1} von ${ADAPTIVE_LENGTH} · ${session.correctSolved} richtig`;
+  element('mission-fill').style.width=(session.rows.length/ADAPTIVE_LENGTH*100)+'%';
   element('mission-kind').textContent=(session.subject==='mixed'?'🎲 LERNMIX · ':'')+SUBJECT_ICONS[s]+' '+SUBJECT_NAMES[s].toUpperCase();
   element('mixed-note').classList.remove('hidden');
-  element('mixed-note').textContent='Kein Zeitlimit. Löse jede Aufgabe in deinem Tempo.';
+  element('mixed-note').textContent=session.practice?'Diese Übung zählt nicht doppelt für Punkte oder Lernscore.':'Kein Zeitlimit. Löse jede Aufgabe in deinem Tempo.';
   element('current-level').textContent=`Stufe ${task.studyLevel} · ${SUBJECT_NAMES[s]}`;
   if(task.diagram)drawAdaptiveDiagram(task.diagram);
   adaptiveStartClock();

@@ -191,7 +191,7 @@ function timesStart() {
     reviewQueue:[],answered:0,correct:0,wrong:0,streak:0,maxStreak:0,
     points:0,hintUsed:false,current:null,locked:false,
     audioCtx:null,seenFacts:new Set(),wrongFacts:new Set(),
-    recentResults:[],mistakeCounts:new Map(),reviewed:0};
+    recentResults:[],mistakeCounts:new Map(),reviewed:0,history:[],practiceQueue:[],endReviews:new Map(),practiceAttempts:[],endReviewDone:new Set()};
   timesEl('times-setup').classList.add('hidden');
   timesEl('times-results').classList.add('hidden');
   timesEl('times-play').classList.remove('hidden');
@@ -209,11 +209,16 @@ function timesStart() {
 function timesNextQuestion() {
   const g=timesGame;
   if(!g || !g.active)return;
-  if(g.correct>=TIMES_BASE_QUESTIONS) {timesFinish('done');return;}
+  if(g.correct>=TIMES_BASE_QUESTIONS && !g.practiceQueue.length){
+    const pending=[...g.endReviews.entries()].filter(([key])=>!g.endReviewDone.has(key));
+    if(pending.length){const [key,question]=pending[0];g.endReviewDone.add(key);g.practiceQueue.push({...question,practiceKind:'review'});}
+    else{timesFinish('done');return;}
+  }
   // Fehler erzeugen zusätzliche Fragen, doch die 16/4-Verteilung zählt
   // ausschließlich RICHTIG gelöste Aufgaben. Ein erfüllter Bereich wird gesperrt.
   let card;
-  if(g.rowSelection==='focus') {
+  if(g.practiceQueue.length)card=g.practiceQueue.shift();
+  else if(g.rowSelection==='focus') {
     const needed=t=>t && TIMES_FOCUS_GOALS[t.focusBucket] > g.focusSolved[t.focusBucket];
     const due=g.reviewQueue.findIndex(t=>needed(t) && t.due<=g.answered);
     if(due!==-1)card=g.reviewQueue.splice(due,1)[0];
@@ -238,11 +243,11 @@ function timesNextQuestion() {
     else card=g.reviewQueue.shift();
   }
   if(!card)throw Error('Kein offener Einmaleins-Aufgabenbereich vorhanden');
-  g.current=timesMakeQuestion(card);
+  g.current=card.practiceKind?card:timesMakeQuestion(card);
   g.hintUsed=false;g.locked=false;
   const phase=g.correct<7?'🌍 Aufwärmplanet':g.correct<14?'🪐 Sternennebel':'🌟 Finale: Galaxie der Profis';
   const zone=g.rowSelection==='focus'?(card.focusBucket==='focus'?'🔥 Profi-Zone 5×5 bis 10×10':'🌱 Basis-Zone 3er-/4er-Reihe'):phase;
-  timesEl('times-phase').textContent=(card.revision>0?'🔁 Rückflug: noch einmal üben! · ':'')+zone;
+  timesEl('times-phase').textContent=(card.practiceKind?(card.practiceKind==='review'?'🔁 Fehler-Wiederholung am Ende · ':'↩ Zwei Aufgaben zurück · '):card.revision>0?'🔁 Rückflug: noch einmal üben! · ':'')+zone;
   timesEl('times-question-type').textContent=g.current.kind+` · ${card.row}er-Reihe`;
   timesEl('times-question').textContent=g.current.question;
   timesEl('times-context').textContent=g.current.context;
@@ -252,7 +257,7 @@ function timesNextQuestion() {
   timesEl('times-feedback').textContent='';timesEl('times-feedback').className='times-feedback hidden';
   timesEl('times-next').classList.add('hidden');
   timesEl('times-hint').disabled=false;
-  timesEl('times-counter').textContent=`🎯 ${g.correct} von ${TIMES_BASE_QUESTIONS} richtig · Aufgabe ${g.answered+1}`;
+  timesEl('times-counter').textContent=`🎯 ${g.correct} von ${TIMES_BASE_QUESTIONS} richtig · ${card.practiceKind?'Übung ohne Zusatzpunkte':'Aufgabe '+(g.answered+1)}`;
   const box=timesEl('times-choices');box.replaceChildren();
   g.current.options.forEach((option,index)=>{
     const b=document.createElement('button');b.type='button';b.className='times-option';
@@ -265,6 +270,14 @@ function timesAnswer(selected) {
   if(!g||!g.active||g.locked)return;
   g.locked=true;
   const q=g.current,good=selected===q.answer;
+  if(q.practiceKind){
+    g.practiceAttempts.push({question:q.question,kind:q.practiceKind,correct:good});
+    if(good&&q.practiceKind==='review')g.reviewed++;
+    if(!good&&q.practiceKind==='rewind'){
+      const key=q.question+'|'+q.answer;
+      if(!g.endReviews.has(key))g.endReviews.set(key,{...q,practiceKind:undefined});
+    }
+  } else {
   g.answered++;
   if(good) {
     if(g.rowSelection==='focus') {
@@ -279,17 +292,19 @@ function timesAnswer(selected) {
   } else {
     g.wrong++;g.streak=0;g.wrongFacts.add(q.key);
     g.mistakeCounts.set(q.key,(g.mistakeCounts.get(q.key)||0)+1);
-    if(q.revision<2) {
-      // Erst später wiederholen, nicht sofort raten lassen.
-      g.reviewQueue.push({...q,revision:q.revision+1,due:g.answered+3});
-    }
+    const reviewKey=q.question+'|'+q.answer;
+    if(!g.endReviews.has(reviewKey))g.endReviews.set(reviewKey,{...q});
+    const preceding=g.history.slice(-2);
+    g.practiceQueue.push(...(preceding.length?preceding:[q]).map(t=>({...t,practiceKind:'rewind'})));
   }
   g.recentResults.push({key:q.key,correct:good,review:q.revision>0});
+  g.history.push(q);
+  }
   const feedback=timesEl('times-feedback');
   feedback.className='times-feedback '+(good?'good':'try');
   feedback.textContent=good
     ? `🎉 Richtig gerechnet! ${q.explanation}. ${g.streak>=3?`🔥 ${g.streak} Richtige in Folge!`: 'Weiter so!'}`
-    : `💡 Die Lösung ist ${q.answer}. ${q.explanation}. Diese Aufgabe üben wir später noch einmal.`;
+    : mathCorrectionText(q);
   for(const option of timesEl('times-choices').children) {
     option.disabled=true;
     if(Number(option.textContent)===q.answer)option.classList.add('correct');

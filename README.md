@@ -1,10 +1,12 @@
 # Learning Center – November 2026
 
-## Aktueller Stand – Version 14 (29.12.2026)
+## Aktueller Stand – Version 15 (30.12.2026)
 
-**[Aktuelles Lernportal öffnen](https://allessuper.github.io/Learning_Center_Nov2026/Mathe-November_nur-Webseite/?v=20261229-v14-adaptives-lernabenteuer)**
+**[Aktuelles Lernportal öffnen](https://allessuper.github.io/Learning_Center_Nov2026/Mathe-November_nur-Webseite/?v=20261230-v15-fehlertraining)**
 
 Das aktualisierte Portal befindet sich im Unterordner `Mathe-November_nur-Webseite/`. Der ältere Root-Lerncenter-Stand bleibt unverändert. Lernmix: 30 unterschiedliche Aufgaben, je fünf aus Mathe, Deutsch, Englisch, Geografie, Geometrie und Allgemeinwissen. Einzelne Lernwelten bieten ebenfalls 30 Fragen. Der Raketentest bleibt separat bei 20 richtigen Mal-/Geteilt-Aufgaben (80/20) ohne Timer; das Flaggen-Memory bleibt bestehen.
+
+Fehlertraining Mathe: Die richtige Lösung mit einem kurzen Rechenweg bleibt zwei Sekunden sichtbar. Danach werden bis zu zwei vorherige Aufgaben erneut geübt; dieselbe falsche Rechnung erscheint am Rundenende noch einmal. Übungsantworten zählen nicht doppelt für Sterne, 30 Erstversuche oder 20 Raketentest-Richtige. Fehler in der Wiederholung führen nicht zu endlosen Rücksprungschleifen.
 
 Lernscore (0–100): 80 % Trefferquote + 20 % zeitbezogener Bonus für selbstständig richtige Antworten. Richtzeit je Fach/Aufgabentyp, kein Zeitlimit, Fehlerfeedback und Hintergrundzeit zählen nicht zur Bearbeitungsdauer. Pro Fach werden die letzten zehn Antworten derselben Stufe bewertet. Ab neun selbstständig richtigen Antworten und Score ≥ 85 steigt die Stufe am Rundenende um eins; bei höchstens fünf richtigen Antworten wird eine Stufe zurückgestuft. Stufen und Fehlerthemen bleiben lokal gespeichert. Das ist eine eigene Lernspiel-Heuristik, keine schulische Benotung.
 

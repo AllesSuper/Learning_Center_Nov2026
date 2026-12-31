@@ -9,18 +9,18 @@
   <meta name="apple-mobile-web-app-title" content="Mathe November">
   <meta name="description" content="Mathe, Geometrie, Deutsch, Englisch, Länder und Allgemeinwissen spielerisch lernen – ohne Werbung und ohne Anmeldung.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261229-v14-adaptives-lernabenteuer">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261230-v15-fehlertraining">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=20261229-v14-adaptives-lernabenteuer">
-  <title>Mathe November – Lernabenteuer Klasse 3 · 29.12.2026 v14</title>
-  <script src="./learning_content.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./learning_extension.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./mixed_mode.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./adaptive_content.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./adaptive_mode.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./app.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
-  <script src="./einmaleins_5min.js?v=20261229-v14-adaptives-lernabenteuer" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-v15-fehlertraining">
+  <title>Mathe November – Lernabenteuer Klasse 3 · 30.12.2026 v15</title>
+  <script src="./learning_content.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./learning_extension.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./mixed_mode.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./adaptive_content.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./adaptive_mode.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./app.js?v=20261230-v15-fehlertraining" defer></script>
+  <script src="./einmaleins_5min.js?v=20261230-v15-fehlertraining" defer></script>
 </head>
 <body>
   <a class="skip" href="#hauptinhalt">Zum Inhalt springen</a>
@@ -43,7 +43,7 @@
       <button class="nav-button" data-view="progress">🏆 Erfolge</button>
     </nav>
     <main id="hauptinhalt">
-      <p class="version-note" id="version-note">Aktuelle Version: 29.12.2026 · v14 · 30 Aufgaben · 6 Lernwelten · adaptive Lernstufen · Raketentest weiterhin 20 Richtige ohne Timer</p>
+      <p class="version-note" id="version-note">Aktuelle Version: 30.12.2026 · v15 · 30 Aufgaben · 6 Lernwelten · adaptive Lernstufen · Raketentest weiterhin 20 Richtige ohne Timer</p>
       <section id="view-home" class="view" aria-labelledby="welcome-title">
         <div class="hero">
           <div class="hero-content">
@@ -157,7 +157,7 @@
       <section id="view-end" class="view hidden" aria-labelledby="end-heading"><div class="end-card"><span class="end-emoji" aria-hidden="true">🎉</span><span class="eyebrow">MISSION GESCHAFFT</span><h1 id="end-heading">Gut gemacht!</h1><p id="end-copy">Du hast viel geschafft.</p><div id="end-stars" class="end-stars">⭐ +0 Sterne</div><section id="adaptive-result" class="adaptive-result hidden" aria-label="Lernscore"><div class="adaptive-result-grid"><div><strong id="adaptive-score">0/100</strong><span>Lernscore</span></div><div><strong id="adaptive-accuracy">0 %</strong><span>Richtig</span></div><div><strong id="adaptive-duration">0 min</strong><span>Aktive Lernzeit</span></div></div><div id="adaptive-details" class="adaptive-details"></div><p>Richtige Antworten zählen am meisten. Du darfst dir immer Zeit lassen!</p></section><div class="end-actions"><button class="primary-button" id="repeat-button">Noch eine Mission 🚀</button><button class="soft-button" id="home-button">Zur Startseite</button></div></div></section>
       <section id="view-progress" class="view hidden" aria-labelledby="progress-title"><div class="section-heading"><h1 id="progress-title">Deine Erfolge 🏆</h1><p>Hier siehst du, was du schon erreicht hast.</p></div><div class="progress-grid"><div class="stat-card"><span aria-hidden="true">⭐</span><strong id="stat-stars">0</strong><span>Gesammelte Sterne</span></div><div class="stat-card"><span aria-hidden="true">✅</span><strong id="stat-answered">0</strong><span>Gelöste Aufgaben</span></div><div class="stat-card"><span aria-hidden="true">🎯</span><strong id="stat-sessions">0</strong><span>Abgeschlossene Missionen</span></div><div class="stat-card"><span aria-hidden="true">🔁</span><strong id="stat-reviews">0</strong><span>Themen zum Wiederholen</span></div></div><section class="skills-panel"><h2>Deine Lernstufen</h2><p>Die Schwierigkeit wird pro Fach angepasst. Nach zehn Antworten auf derselben Stufe: mindestens neun ohne Tipp richtig und Score ab 85/100 für die nächste Stufe. Kein Zeitlimit.</p><p id="adaptive-last"></p><div class="skill-grid"><div>🔢 <strong>Mathe</strong><span id="skill-math">Stufe 1</span></div><div>📚 <strong>Deutsch</strong><span id="skill-german">Stufe 1</span></div><div>🐯 <strong>Englisch</strong><span id="skill-english">Stufe 1</span></div><div>🌍 <strong>Länder &amp; Hauptstädte</strong><span id="skill-flags">Stufe 1</span></div><div>📐 <strong>Geometrie</strong><span id="skill-geometry">Stufe 1</span></div><div>💡 <strong>Allgemeinwissen</strong><span id="skill-knowledge">Stufe 1</span></div><div>🧩 <strong>Memory</strong><span><span id="stat-memory">0</span> Spiele geschafft</span></div></div></section><div class="parent-panel"><h2>Für Eltern</h2><p>Alle Fortschritte werden nur im Browser dieses Geräts gespeichert. Es gibt keine Nutzerkonten, Werbung oder Übertragung an einen KI-Dienst.</p><h3 class="review-title">🔁 Diese Themen üben wir noch</h3><p>Falsch gelöste Aufgaben werden lokal vorgemerkt, in späteren Lernmix-Runden bevorzugt und erst nach zwei sicheren Wiederholungen abgehakt.</p><div id="review-list" class="review-list" aria-live="polite"></div><button class="danger-button" id="reset-progress">Fortschritt zurücksetzen</button></div></section>
     </main>
-    <footer>Mit Freude lernen · Lernabenteuer Version 14 · 29.12.2026 · Für die 3. Klasse · Ausblick 4. Klasse · Eltern begleiten die Nutzung</footer>
+    <footer>Mit Freude lernen · Lernabenteuer Version 15 · 30.12.2026 · Für die 3. Klasse · Ausblick 4. Klasse · Eltern begleiten die Nutzung</footer>
   </div>
 </body>
 </html>
