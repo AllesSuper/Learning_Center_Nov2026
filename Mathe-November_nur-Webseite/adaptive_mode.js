@@ -31,6 +31,7 @@ function adaptiveDeck(subject,count){
   const level=progress.skills[subject].level;
   const pool=adaptivePool(subject,level);
   const chosen=[],used=new Set();
+  const recent=new Set(subject==='math'?(progress.mathRecent||[]):[]);
   const maxTier=adaptiveTier(subject,level);
   const buckets=[...new Set(pool.map(t=>t.bucket))];
   const pending=progress.reviewBank.filter(e=>e.subject===subject&&e.level<=level).sort((a,b)=>b.errors-a.errors);
@@ -50,8 +51,10 @@ function adaptiveDeck(subject,count){
   }[subject];
   const rounds=shuffle(prioritized);
   // Bei höheren Stufen pro Runde bevorzugt Aufgaben der neuen Schwierigkeit.
-  function choose(list){
-    const available=list.filter(t=>!used.has(t.reviewKey));
+  function choose(list,review=false){
+    const unused=list.filter(t=>!used.has(t.reviewKey));
+    const fresh=unused.filter(t=>!recent.has(t.reviewKey));
+    const available=review||!fresh.length?unused:fresh;
     const harder=available.filter(t=>t.tier===maxTier);
     const easier=available.filter(t=>t.tier<maxTier);
     const share=0.45+0.45*(level-1)/Math.max(1,MAX_LEVEL[subject]-1);
@@ -60,12 +63,12 @@ function adaptiveDeck(subject,count){
   for(const bucket of rounds) {
     const list=pool.filter(t=>t.bucket===bucket);
     const review=pending.find(e=>list.some(t=>reviewMatches(t,e)&&!used.has(t.reviewKey)));
-    if(!take(review?reviewTask(choose(list.filter(t=>reviewMatches(t,review))),review):choose(list)))take(choose(pool));
+    if(!take(review?reviewTask(choose(list.filter(t=>reviewMatches(t,review)),true),review):choose(list)))take(choose(pool));
     if(chosen.length===count)break;
   }
   for(const entry of pending) {
     if(chosen.length>=count||chosen.length>=rounds.length+Math.ceil(count/5))break;
-    take(reviewTask(choose(pool.filter(t=>reviewMatches(t,entry))),entry));
+    take(reviewTask(choose(pool.filter(t=>reviewMatches(t,entry)),true),entry));
   }
   // Weitere Durchgänge wechseln die Themen statt dieselben Wörter/Zahlen abzufragen.
   while(chosen.length<count){
@@ -115,6 +118,10 @@ function beginAdaptiveSession(subject) {
     earned:0,misses:0,answeredThisTask:false,hintUsed:false,rows:[],clockStart:null,questionMs:0,finished:false,
     practice:null,practiceQueue:[],reviewIndices:new Set(),reviewedIndices:new Set(),practiceAttempts:[]};
   if(subject!=='mixed')progress.lastSubject=subject;
+  // Die letzten 150 ausgewählten Matheaufgaben auch nach Neuladen meiden.
+  // Bewusste Fehlerwiederholungen bleiben möglich und haben Vorrang.
+  const selected=session.tasks.filter(t=>t.subject==='math').map(t=>t.reviewKey);
+  if(selected.length)progress.mathRecent=[...new Set([...(progress.mathRecent||[]).filter(k=>!selected.includes(k)),...selected])].slice(-150);
   saveProgress();showView('play');renderTask();
 }
 function adaptiveStartClock(){

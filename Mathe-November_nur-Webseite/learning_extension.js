@@ -103,12 +103,12 @@ function createMathSkillTask(kind,level,fixedRow=null) {
     reviewKey='sub:100';
   } else if(kind==='hundredPlus') {
     a=100*int(1,8);
-    b=100*int(1,10-a/100);
+    b=100*int(1,9-a/100);
     answer=a+b;label='Hunderter-Plus';
     hint='Rechne mit den Hunderter-Zahlen wie mit kleinen Zahlen.';
     reviewKey='add:hundreds';
   } else if(kind==='hundredMinus') {
-    a=100*int(3,10);
+    a=100*int(3,9);
     b=100*int(1,a/100-1);
     answer=a-b;label='Hunderter-Minus';
     hint='Ziehe erst die Hunderter ab. Die Anzahl der Nullen bleibt gleich.';
@@ -120,7 +120,7 @@ function createMathSkillTask(kind,level,fixedRow=null) {
   const expression=`${left} ${operation} ${right}`;
   // Nur die Ergebniszahl ist in der Antwort enthalten, nicht der Lösungsweg.
   return {label,context,question:`Was ergibt ${expression}?`,answer:String(answer),
-    options:numericChoices(answer,kind.startsWith('hundred')?100:kind==='mul'?Math.max(2,a):kind==='div'?1:5),
+    options:numericChoices(answer,kind.startsWith('hundred')?100:kind==='mul'?Math.max(2,a):kind==='div'?1:5,999),
     hint,explanation:`${expression} = ${answer}.`,reviewKey,
     mathKind:kind,operandA:left,operandB:right,mathRow:kind==='mul'||kind==='div'?a:null};
 }

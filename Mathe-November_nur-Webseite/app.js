@@ -15,7 +15,7 @@ function todayLocal() {
   return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 }
 function emptyProgress() {
-  return { stars: 0, answered: 0, sessions: 0, day: todayLocal(), todayAnswered: 0, lastSubject: 'german', memoryWins: 0, reviewBank: [], skills: Object.fromEntries(SUBJECTS.map(subject=>[subject,newSkill()])) };
+  return { stars: 0, answered: 0, sessions: 0, day: todayLocal(), todayAnswered: 0, lastSubject: 'german', memoryWins: 0, reviewBank: [], mathRecent: [], skills: Object.fromEntries(SUBJECTS.map(subject=>[subject,newSkill()])) };
 }
 function loadProgress() {
   const defaults = emptyProgress();
@@ -30,6 +30,7 @@ function loadProgress() {
     if (SUBJECTS.includes(p.lastSubject)) safe.lastSubject = p.lastSubject;
     if(Number.isSafeInteger(p.memoryWins) && p.memoryWins >= 0) safe.memoryWins = p.memoryWins;
     safe.reviewBank=safeReviewBank(p.reviewBank);
+    if(Array.isArray(p.mathRecent))safe.mathRecent=[...new Set(p.mathRecent.filter(x=>typeof x==='string'&&x.length<=100))].slice(-150);
     const last=p.adaptiveLast;
     if(last && Number.isInteger(last.score)&&last.score>=0&&last.score<=100&&last.total===30&&Number.isInteger(last.correct)&&last.correct>=0&&last.correct<=30&&Number.isFinite(last.seconds)&&last.seconds>=0) safe.adaptiveLast={score:last.score,correct:last.correct,total:last.total,seconds:last.seconds};
     for(const subject of SUBJECTS) safe.skills[subject]=safeSkill(p.skills?.[subject],subject);
@@ -60,12 +61,12 @@ function multipleChoice(answer, alternatives) {
   if (unique.length < 4) throw new Error('Zu wenige Antwortmöglichkeiten');
   return shuffle(unique.slice(0,4));
 }
-function numericChoices(answer, step=1) {
+function numericChoices(answer, step=1, ceiling=Infinity) {
   const deltas = shuffle([step,-step,step*2,-step*2,step*3,-step*3,step*4,-step*4,5,-5,10,-10,1,-1]);
   const options = [answer];
   for(const delta of deltas) {
     const candidate = answer+delta;
-    if(candidate >= 0 && !options.includes(candidate)) options.push(candidate);
+    if(candidate >= 0 && candidate<=ceiling && !options.includes(candidate)) options.push(candidate);
     if(options.length === 4) break;
   }
   return shuffle(options.map(String));

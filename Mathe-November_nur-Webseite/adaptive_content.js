@@ -25,22 +25,51 @@ function mathAdaptivePool() {
   }
   for(let i=0;i<36;i++) {
     const tier=i<12?1:i<24?2:3;
-    const a= tier===1?32+i*3:tier===2?125+i*12:1234+i*51;
-    const b= tier===1?17+i:tier===2?48+i*5:245+i*11;
+    const a= tier===1?32+i*3:tier===2?125+i*12:350+(i-24)*23;
+    const b= tier===1?17+i:tier===2?48+i*5:125+(i-24)*13;
     q.push({...adaptiveN('Plus-Rechnen',`${a} + ${b} = ?`,a+b,`${a} + ${b} = ${a+b}.`,tier,'Plus/Minus'),legacyReviewKey:tier===1?'add:100':null});
     q.push({...adaptiveN('Minus-Rechnen',`${a} − ${b} = ?`,a-b,`${a} − ${b} = ${a-b}.`,tier,'Plus/Minus'),legacyReviewKey:tier===1?'sub:100':null});
     const n=i+3, step=i%5+2;
     q.push(adaptiveN('Zahlenmuster',`${n}, ${n+step}, ${n+2*step}, ${n+3*step}, ?`,n+4*step,`Die Zahlen steigen immer um ${step}.`,tier,'Muster'));
     const cents=20+5*i;
-    q.push(adaptiveN('Geld und Größen',`Du bezahlst ${cents} Cent mit 2 €. Wie viele Cent bekommst du zurück?`,200-cents,`200 − ${cents} = ${200-cents} Cent.`,tier,'Größen','','2 € sind 200 Cent.'));
+    if(cents<=200)q.push(adaptiveN('Geld und Größen',`Du bezahlst ${cents} Cent mit 2 €. Wie viele Cent bekommst du zurück?`,200-cents,`200 − ${cents} = ${200-cents} Cent.`,tier,'Größen','','2 € sind 200 Cent.'));
 
+  }
+  // Stabile, sehr große Variantenbank: identische Aufgaben behalten ihre Fehlerkartei-ID.
+  // Der Zahlenraum wächst stufenweise, sämtliche Ergebnisse bleiben 0..999.
+  for(let tier=1;tier<=3;tier++){
+    const max=[0,100,500,999][tier];
+    for(let i=0;i<120;i++){
+      const a=12+(i*37+11*tier)%(max-22);
+      const b=2+(i*19+7*tier)%Math.max(1,max-a-1);
+      const total=a+b;
+      q.push(adaptiveN('Plus-Rechnen',`${a} + ${b} = ?`,total,`${a} + ${b} = ${total}.`,tier,'Plus/Minus'));
+      q.push(adaptiveN('Minus-Rechnen',`${total} − ${a} = ?`,b,`${total} − ${a} = ${b}.`,tier,'Plus/Minus'));
+      q.push(adaptiveN('Fehlende Zahl',`${a} + ? = ${total}`,b,`${total} − ${a} = ${b}.`,tier,'Plus/Minus','','Rechne die Umkehraufgabe.'));
+      const step=2+(i*7)%17, n=1+(i*23)%(max-4*step);
+      q.push(adaptiveN('Zahlenmuster',`${n}, ${n+step}, ${n+2*step}, ${n+3*step}, ?`,n+4*step,`Immer + ${step}.`,tier,'Muster'));
+      const price=1+(i*13)%(max-2), paid=price+1+(i*17)%(max-price);
+      q.push(adaptiveN('Wechselgeld',`Du kaufst etwas für ${price} Cent und bezahlst ${paid} Cent. Wie viel Wechselgeld bekommst du?`,paid-price,`${paid} − ${price} = ${paid-price} Cent.`,tier,'Größen'));
+      const row=3+i%9, factor=1+Math.floor(i/9)%10;
+      const product=row*factor;
+      q.push(adaptiveN('Mal-Sachaufgabe',`${factor} Kisten enthalten je ${row} Äpfel. Wie viele Äpfel sind es zusammen?`,product,`${factor} × ${row} = ${product}.`,tier,'Mal','','Rechne gleich große Gruppen zusammen.'));
+      q.push(adaptiveN('Teil-Sachaufgabe',`${product} Murmeln werden auf ${factor} Kinder gleich verteilt. Wie viele bekommt jedes Kind?`,row,`${product} ÷ ${factor} = ${row}.`,tier,'Geteilt'));
+      const cm=1+i%Math.floor(max/10);
+      q.push(adaptiveN('Längen',`Wie viele Millimeter sind ${cm} Zentimeter?`,cm*10,`${cm} × 10 = ${cm*10} mm.`,tier,'Größen','','Ein Zentimeter hat 10 Millimeter.'));
+    }
   }
   // Nur ganze Minuten bis einschließlich fünf; keine zusätzlichen Sekunden.
   for(let minutes=1;minutes<=5;minutes++) {
     const seconds=minutes*60;
     q.push(adaptiveQ('Zeit',`Wie viele Sekunden ${minutes===1?'hat 1 Minute':`haben ${minutes} Minuten`}?`,seconds,[60,120,180,240,300].filter(x=>x!==seconds),`${minutes} × 60 = ${seconds} Sekunden.`,minutes<=3?1:2,'Größen','','Eine Minute hat 60 Sekunden.'));
   }
-  return q;
+  // Unzulässige Altaufgaben nicht erneut anbieten, auch nicht aus der Fehlerkartei.
+  // Antwortmöglichkeiten halten denselben Zahlenraum ein.
+  return q.filter(t=>/^\d+$/.test(t.answer)&&Number(t.answer)<1000).map(t=>{
+    if(t.options.every(x=>/^\d+$/.test(x)&&Number(x)<1000))return t;
+    const answer=Number(t.answer);
+    return {...t,options:numericChoices(answer,1,999)};
+  });
 }
 function geometryAdaptivePool() {
   const q=adaptiveRows([
